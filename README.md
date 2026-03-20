@@ -1,8 +1,8 @@
 # akubun-writing
 
-『悪文』（岩淵悦太郎 編著）の考え方をもとに、日本語の文章を読者本位で診断・推敲・改稿するための Codex skill です。
+『悪文』（岩淵悦太郎 編著）の考え方をもとに、日本語の文章を読者本位で診断・推敲・改稿するための agent 用ライティングパッケージです。
 
-この skill は、単なる誤字脱字チェックや文法検査ではなく、
+単なる誤字脱字チェックや文法検査ではなく、
 
 - どこで読者が迷うか
 - どこで文の筋が切れるか
@@ -43,7 +43,7 @@
 
 ## 特徴
 
-この skill は次の順で文章を見ます。
+このパッケージは次の順で文章を見ます。
 
 1. 目的・読者・媒体を定める
 2. 段落構成と全体の並べ方を見る
@@ -56,12 +56,12 @@
 
 ## 含まれているもの
 
-このリポジトリには、skill 本体と補助参照ファイルが入っています。
+このリポジトリには、agent が読み込める本体ファイルと補助参照ファイルが入っています。
 
 - `akubun-writing/SKILL.md`
-  skill 本体。トリガー条件、作業方針、タスク別の使い方を記述。
+  中核ガイド。トリガー条件、作業方針、タスク別の使い方を記述。
 - `akubun-writing/agents/openai.yaml`
-  UI 向けメタデータ。
+  OpenAI/Codex 系 UI 向けメタデータ。
 - `akubun-writing/references/book-analysis.md`
   本の全体整理、章ごとの要点、現代化の方針。
 - `akubun-writing/references/diagnostic-checklist.md`
@@ -71,42 +71,80 @@
 - `akubun-writing/references/fifty-rules.md`
   『悪文』終章の「五十か条」を現代向けに言い換えた短い確認表。
 
-## インストール
+## 使い方
 
-### 方法 1: 手動で入れる
+### 方法 1: 任意の agent に読み込ませる
 
-Codex の user skills ディレクトリに `akubun-writing` フォルダを置きます。
+このリポジトリは、特定の agent 実装に閉じないように作ってあります。最低限、次のファイルを agent の system prompt / skill prompt / reference files に渡せば使えます。
+
+- `akubun-writing/SKILL.md`
+- 必要に応じて `akubun-writing/references/*.md`
+
+一番単純な使い方は、agent に次のように指示することです。
+
+```text
+このリポジトリの akubun-writing/SKILL.md を方針として使い、
+必要に応じて references 内のファイルも参照しながら、
+以下の日本語文を診断・改稿してください。
+```
+
+### 方法 2: OpenAI / Codex 系の skill として使う
+
+`akubun-writing/` フォルダは、そのまま skill ディレクトリとして使える構成になっています。
 
 ```bash
 mkdir -p ~/.codex/skills
 cp -R akubun-writing ~/.codex/skills/
 ```
 
-その後、Codex を再起動してください。
+その後、環境を再起動してください。
 
-### 方法 2: GitHub 上のこのリポジトリから入れる
+### 方法 3: GitHub から clone して使う
 
-このリポジトリが `https://github.com/<owner>/akubun-writing-skill` に公開されていると仮定すると、リポジトリを clone して skill フォルダだけを配置できます。
+このリポジトリが `https://github.com/<owner>/akubun-agent-kit` に公開されている場合:
 
 ```bash
-git clone https://github.com/<owner>/akubun-writing-skill.git
-mkdir -p ~/.codex/skills
-cp -R akubun-writing-skill/akubun-writing ~/.codex/skills/
+git clone https://github.com/<owner>/akubun-agent-kit.git
 ```
 
-その後、Codex を再起動してください。
+以後は、使いたい agent 環境に応じて `akubun-writing/` を読み込ませて使ってください。
 
-### 方法 3: GitHub URL から installer を使う
+## OpenAI / Codex 系での導入
 
-Codex 環境に `skill-installer` がある場合は、GitHub 上の skill パスを指定して入れられます。
+### 手動で入れる
+
+OpenAI / Codex 系の skill ディレクトリに `akubun-writing` フォルダを置きます。
+
+```bash
+mkdir -p ~/.codex/skills
+cp -R akubun-writing ~/.codex/skills/
+```
+
+その後、環境を再起動してください。
+
+### GitHub 上のこのリポジトリから入れる
+
+このリポジトリを clone して `akubun-writing` フォルダだけを配置できます。
+
+```bash
+git clone https://github.com/<owner>/akubun-agent-kit.git
+mkdir -p ~/.codex/skills
+cp -R akubun-agent-kit/akubun-writing ~/.codex/skills/
+```
+
+その後、環境を再起動してください。
+
+### GitHub URL から installer を使う場合
+
+OpenAI / Codex 系の `skill-installer` がある場合は、GitHub 上の skill パスを指定して入れられます。
 
 ```bash
 python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
-  --repo <owner>/akubun-writing-skill \
+  --repo <owner>/akubun-agent-kit \
   --path akubun-writing
 ```
 
-その後、Codex を再起動してください。
+その後、環境を再起動してください。
 
 ## 使い方の例
 
@@ -142,13 +180,14 @@ $akubun-writing を使って、このメールの敬語と文体の不統一だ�
 - 実務で使いやすい診断順に並べ替える
 - 時代性の強い細目は固定化しない
 - 現代日本語に合う判断へ更新する
-- OCR ノイズのある行は逐語引用せず、章レベルの論点として整理する
+- 個々の例文よりも、再利用しやすい原則と改稿手順を優先する
 
 ## リポジトリ構成
 
 ```text
-akubun-writing-skill/
+akubun-agent-kit/
 ├── README.md
+├── AGENT_PROMPT_TEMPLATE.md
 └── akubun-writing/
     ├── SKILL.md
     ├── agents/
@@ -160,26 +199,17 @@ akubun-writing-skill/
         └── revision-patterns.md
 ```
 
+## 任意の agent で使うときのコツ
+
+- まず `SKILL.md` だけ読み込ませる
+- 追加の判断が必要になった段階で `references/*.md` を読ませる
+- レビュー依頼なら「重要度順に指摘」、改稿依頼なら「改稿本文を先に出す」と指示する
+- 翻訳文なら「忠実寄り」「自然寄り」「意図明示型」のどれを優先するかを先に決める
+
 ## 検証
 
-この skill は `quick_validate.py` で検証済みです。
-
-検証時の観点:
-
-- `SKILL.md` の frontmatter が正しいか
-- `agents/openai.yaml` が読めるか
-- skill フォルダとしての基本構成が整っているか
+OpenAI / Codex 系の skill としても使えるよう、同系統の skill 構成として検証済みです。
 
 ## 公開・再配布について
 
 このリポジトリは GitHub 公開を前提にした構成ですが、`LICENSE` はまだ同梱していません。公開して継続配布する場合は、リポジトリ所有者が利用条件を決めたうえで `LICENSE` を追加してください。
-
-## 由来
-
-元資料は、手元で整理した『悪文』の章別テキストです。そこから、
-
-- 章構成の要点
-- 終章の「五十か条」
-- 実務に持ち込みやすい診断順
-
-を抽出し、agent skill として再設計しています。
